@@ -1,16 +1,18 @@
-# laClinica
+# laClinica — Patient Intake & Assessment System
 
-A simple clinic patient management app for registration, vitals capture, assessment, and patient listing.
+A full-stack patient intake application built with vanilla JavaScript, Node.js, Express, and MySQL.
 
-## Overview
+laClinica manages the patient intake workflow from registration through vital-sign recording and health assessment. The application exposes a REST-style API for patient and assessment data, persists records in MySQL, calculates BMI from submitted vitals, and uses the result to determine the appropriate assessment workflow.
 
-This project handles the full intake workflow for patients:
+## What it demonstrates
 
-- Patient registration
-- Vitals recording with BMI calculation
-- Route to either general or overweight assessment based on BMI
-- Patient listing with latest visit data
-- MySQL-backed persistence through a Node.js/Express API
+- Designing and consuming HTTP API endpoints
+- Building a Node.js/Express backend
+- Persisting application data in MySQL
+- Separating database operations from application logic
+- Implementing server-side business rules
+- Connecting a JavaScript frontend to a backend API
+- Handling multi-step application workflows
 
 ## Tech Stack
 
