@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>laClinica, a patient intake system by Levi Njoroge Jr.</title>
+    <meta name="description" content="laClinica is a patient intake and assessment project built with JavaScript, Node.js, Express and MySQL. The app is not open to the public." />
+    <meta name="robots" content="noindex" />
+    <style>
+      :root { color-scheme: light dark; --bg: #f4f7f8; --fg: #14252b; --muted: #48606a; --line: #cfdadf; --accent: #0f5f73; }
+      @media (prefers-color-scheme: dark) { :root { --bg: #0f191d; --fg: #e6eff2; --muted: #a3b8c0; --line: #2b3d44; --accent: #7cc6d8; } }
+      * { box-sizing: border-box; }
+      body { margin: 0; min-height: 100svh; display: grid; align-items: center; background: var(--bg); color: var(--fg); font: 400 1.0625rem/1.65 system-ui, sans-serif; }
+      main { width: min(100% - 2.5rem, 40rem); margin-inline: auto; padding-block: 4rem; }
+      h1 { font-size: clamp(2rem, 6vw, 2.75rem); line-height: 1.1; letter-spacing: -0.02em; margin: 0 0 1rem; text-wrap: balance; }
+      p { margin: 0 0 1.25rem; color: var(--muted); }
+      ul { margin: 0 0 2rem; padding-left: 1.1rem; color: var(--muted); }
+      li + li { margin-top: 0.4rem; }
+      nav { display: flex; flex-wrap: wrap; gap: 0.5rem 1.75rem; }
+      a { color: var(--accent); font-weight: 600; text-underline-offset: 0.2em; white-space: nowrap; padding-block: 0.4rem; }
+      :focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 2px; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>laClinica</h1>
+      <p>A patient intake system built with JavaScript, Node.js, Express and MySQL. It takes a patient from registration through vitals to a health assessment, and picks the right assessment form from the calculated BMI.</p>
+      <p>The app handles health records, so it isn't open to the public. No patient details are collected or stored on this site.</p>
+      <nav aria-label="Project links">
+        <a href="https://levinjr.lensor.tech/projects/laclinica">Read the case study</a>
+        <a href="https://github.com/LeviNjoroge/laClinica_js">View the source code</a>
+      </nav>
+    </main>
+  </body>
+</html>
