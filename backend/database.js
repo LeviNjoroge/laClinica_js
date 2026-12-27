@@ -79,5 +79,3 @@ module.exports = {
     createGenAssessentRecord,
     createOverweightAssessmentRecord,
 };
-
-createVitalsRecord(2001, "2026-7-7", 180, 50.6, 20)

@@ -1,23 +1,52 @@
 // this will be the backend server of the application laclinica
 
-const CLIENT_PORT = process.env.CLIENT_PORT || 5500
+require('dotenv').config()
 
+const path = require('path');
 const express = require('express');
-const app = express();
+const { assertConfigured, requireStaff, login, logout } = require('./auth');
 
-const dotenv = require('dotenv');
-dotenv.config()
+assertConfigured();
+
+const app = express();
+app.disable('x-powered-by');
+if (process.env.NODE_ENV === 'production') app.set('trust proxy', 1);
+
+app.use((req, res, next) => {
+    res.set({
+        'X-Content-Type-Options': 'nosniff',
+        'X-Frame-Options': 'DENY',
+        'Referrer-Policy': 'no-referrer',
+        'X-Robots-Tag': 'noindex',
+        'Cache-Control': 'no-store',
+    });
+    next();
+});
 
 app.use(express.json());
-
-// for the PORTS security issue
-const cors = require('cors');
-app.use(cors());
 
 // to encode data from client
 app.use(express.urlencoded({ extended: true }));
 
 const { readPatientsListing, readPatientsListingForDate, createPatient, createVitalsRecord, createGenAssessentRecord, createOverweightAssessmentRecord } = require('./database');
+
+// The pages are served from here, so they share the API's origin (no CORS needed).
+// Only the files listed can be requested; backend code and .env never can.
+const ROOT = path.join(__dirname, '..');
+const send = (file) => (req, res) => res.sendFile(path.join(ROOT, file));
+
+app.get('/login', send('login.html'));
+app.post('/login', login);
+app.post('/logout', logout);
+app.get('/style.css', send('style.css'));
+
+// Everything below needs a signed-in member of staff.
+app.use(requireStaff);
+
+app.get('/', send('index.html'));
+for (const page of ['index', 'vitals_form', 'general_assessment_form', 'overweight_assessment_form', 'patients_listing']) {
+    app.get(`/${page}.html`, send(`${page}.html`));
+}
 
 app.get('/api',(req,res)=>{
     res.send("Welcome to laclinica");
@@ -25,13 +54,13 @@ app.get('/api',(req,res)=>{
 
 app.get('/api/patient_listing', async (req, res)=>{
     const date = req.query.date;
-    let patients_listing;
-    if(!date){
-        patients_listing = await readPatientsListing();
-    }else{
-        patients_listing = await readPatientsListingForDate(date);
+    try {
+        const patients_listing = date ? await readPatientsListingForDate(date) : await readPatientsListing();
+        res.send(patients_listing);
+    } catch (error) {
+        console.error(error);
+        res.status(500).send({ message: "Failed to load records" });
     }
-    res.send(patients_listing);
 })
 
 app.post('/api/patients_registration', async (req, res) => {
@@ -51,9 +80,10 @@ app.post('/api/patients_registration', async (req, res) => {
         // res.send({ "message": "Record saved successfully!", "body": patient});
 
         // redirect client - real app testing
-        res.redirect(`http://127.0.0.1:${CLIENT_PORT}/vitals_form.html`)
+        res.redirect(303, '/vitals_form.html')
     }
     catch (error) {
+        console.error(error);
         res.status(500).send("Failed to save record")
     }
 });
@@ -86,9 +116,10 @@ app.post('/api/vitals/', async (req, res) => {
         // res.send({ "message": "Record saved successfully!", "body": { ...vitals, "BMI": BMI }, "redirect_location": redirect_location })
 
         // redirect client, for custom application
-        res.redirect(301, `http://127.0.0.1:${CLIENT_PORT}${redirect_location}`)
+        res.redirect(303, redirect_location)
     }
     catch (error) {
+        console.error(error);
         res.status(500).send("Failed to save record")
     }
 });
@@ -109,10 +140,11 @@ app.post('/api/general_assessment', async (req, res) => {
         // res.send({ "message": "Record successfully saved!", "body": records })
 
         // redirect client - real app testing
-        res.redirect(301, `http://127.0.0.1:${CLIENT_PORT}/patients_listing.html`)
+        res.redirect(303, '/patients_listing.html')
     }
     catch (error) {
-        res.status(500).send({ "message": "Failed to save record", "error": error.message })
+        console.error(error);
+        res.status(500).send("Failed to save record")
     }
 })
 
@@ -132,9 +164,10 @@ app.post('/api/overweight_assessment', async (req, res) => {
         // res.send({ "message": "Record successfully saved!", "body": records })
 
         // redirect client - real app testing
-        res.redirect(301, `http://127.0.0.1:${CLIENT_PORT}/patients_listing.html`)
+        res.redirect(303, '/patients_listing.html')
     }
     catch (error) {
+        console.error(error);
         res.status(500).send("Failed to save record")
     }
 })
