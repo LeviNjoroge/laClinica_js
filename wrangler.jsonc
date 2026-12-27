@@ -1,0 +1,11 @@
+{
+  // Publishes ./site only. The forms, backend and README stay in the repository.
+  "name": "laclinica-js",
+  "compatibility_date": "2026-11-19",
+  "workers_dev": false,
+  "preview_urls": false,
+  "assets": {
+    "directory": "./site",
+    "not_found_handling": "404-page"
+  }
+}

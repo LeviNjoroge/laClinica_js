@@ -39,28 +39,39 @@
     </div>
     <script>
       async function getPatientsList(filterDate = "") {
-        let url = "http://127.0.0.1:3000/api/patient_listing";
+        let url = "/api/patient_listing";
         let table_body = document.getElementById("patients_details");
         table_body.innerHTML = `<tr><td colspan="4">Fetching patients' records...</td></tr>`;
         try {
           if (filterDate) {
-            url += `?date=${filterDate}`;
+            url += `?date=${encodeURIComponent(filterDate)}`;
           }
           const response = await fetch(url);
+          if (response.status === 401) {
+            window.location.href = "/login";
+            return;
+          }
+          if (!response.ok) throw new Error("Request failed");
           const patients_listing = await response.json();
 
           table_body.innerHTML = ``;
 
           if (patients_listing.length > 0) {
+            // textContent, not innerHTML: patient names are user input and must never run as HTML
             patients_listing.forEach((patient) => {
-              table_body.innerHTML += `
-                <tr>
-                    <td>${patient.FIRST_NAME} ${patient.MIDDLE_NAME} ${patient.LAST_NAME}</td>
-                    <td>${calculateAge(patient.DATE_OF_BIRTH)}</td>
-                    <td>${BMIComment(patient.BMI)}</td>
-                    <td>${formatVisitDate(patient.VISIT_DATE)}</td>
-                </tr>
-            `;
+              const row = document.createElement("tr");
+              const cells = [
+                [patient.FIRST_NAME, patient.MIDDLE_NAME, patient.LAST_NAME].filter(Boolean).join(" "),
+                calculateAge(patient.DATE_OF_BIRTH),
+                BMIComment(patient.BMI),
+                formatVisitDate(patient.VISIT_DATE),
+              ];
+              cells.forEach((value) => {
+                const cell = document.createElement("td");
+                cell.textContent = value;
+                row.appendChild(cell);
+              });
+              table_body.appendChild(row);
             });
           } else {
             table_body.innerHTML = `<tr><td colspan="4">No records found.</td></tr>`;

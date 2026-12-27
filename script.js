@@ -4,11 +4,11 @@ form.addEventListener("submit", async (event) => {
   event.preventDefault();
 
   const response = await fetch(
-    "http://127.0.0.1:3000/api/patients_registration",
+    "/api/patients_registration",
     {
       method: "POST",
       headers: {
-        "Content-Type": "application.json"
+        "Content-Type": "application/json"
       },
       body: JSON.stringify({
         patient_number: document.getElementById("patient_number").value,

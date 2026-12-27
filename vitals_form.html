@@ -10,7 +10,7 @@
   <body>
     <div class="container">
       <h2>Vitals Form</h2>
-      <form action="http://localhost:3000/api/vitals" method="POST" id="vitals_form">
+      <form action="/api/vitals" method="POST" id="vitals_form">
 
         <input type="number" name="patient_number" id="patient_number" style="display: none" />
 
@@ -71,7 +71,7 @@
 
         // send values to server and perform a redirect
         try {
-          const response = await fetch("http://localhost:3000/api/vitals", {
+          const response = await fetch("/api/vitals", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({

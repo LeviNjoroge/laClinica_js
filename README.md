@@ -33,6 +33,7 @@ laClinica manages the patient intake workflow from registration through vital-si
 - `backend/` — server and database logic
   - `index.js` — Express API server
   - `database.js` — MySQL queries
+  - `auth.js` — staff sign-in and session checks
   - `package.json` — backend dependencies and scripts
 
 ## Database Setup
@@ -52,41 +53,40 @@ MYSQL_USER=root
 MYSQL_PASSWORD=your_password
 MYSQL_DATABASE=laClinica
 SERVER_PORT=3000
-CLIENT_PORT=5500
+STAFF_USERNAME=your_staff_username
+STAFF_PASSWORD_HASH=output_of_hash-password.js
+SESSION_SECRET=at_least_32_random_characters
 ```
 
-## Install and Run
+## Staff sign-in
 
-1. Open a terminal in the project root.
-2. Install backend dependencies:
+Every page and API route that touches patient data needs a signed-in member of staff. The check runs on the server (`backend/auth.js`), and the server refuses to start until the three sign-in values are set.
+
+- `STAFF_PASSWORD_HASH`: run `node hash-password.js` in `backend/` and paste the line it prints. Only the hash is stored.
+- `SESSION_SECRET`: for example the output of `openssl rand -hex 32`.
+- Set `NODE_ENV=production` when serving over HTTPS, so the session cookie is only sent on secure connections.
+
+## Install and Run
 
 ```bash
 cd backend
 npm install
+npm start
 ```
 
-3. Start the backend server:
+Then open `http://localhost:3000/` and sign in. The server serves the pages and the API together, so there is no separate frontend server.
 
-```bash
-node index.js
-```
+Run the tests with `npm test`. They use a stubbed database, so MySQL is not needed.
 
-4. Serve the frontend from the project root. For example:
+## Public site
 
-```bash
-python -m http.server 5500
-```
-
-Then open:
-
-```text
-http://127.0.0.1:5500/
-```
+`site/` is the only folder published at https://laclinica.lensor.tech (see `wrangler.jsonc`). It describes the project and collects no data. The forms and the backend are not deployed there.
 
 ## API Endpoints
 
 The backend exposes these routes:
 
+- `POST /login`, `POST /logout` — staff session
 - `GET /api` — welcome endpoint
 - `GET /api/patient_listing` — fetch patient list
 - `POST /api/patients_registration` — register a patient
@@ -105,5 +105,4 @@ The backend exposes these routes:
 
 ## Notes
 
-- The frontend form actions point to `http://127.0.0.1:3000`, so the backend must be running before submitting forms.
-- This is a local clinic app and does not include full authentication, user roles, or deployment configuration.
+- This is a learning project with a single staff account. It has no user roles or audit log, so it should not hold real patient records as it stands.

@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex" />
+    <link rel="stylesheet" href="style.css" />
+    <title>Staff sign-in | laClinica</title>
+  </head>
+  <body>
+    <div class="container">
+      <h2>Staff sign-in</h2>
+      <p id="login_error" role="alert" hidden>Wrong username or password.</p>
+      <form action="/login" method="POST">
+        <div>
+          <label for="username">Username:</label>
+          <input type="text" name="username" id="username" autocomplete="username" required />
+        </div>
+        <div>
+          <label for="password">Password:</label>
+          <input type="password" name="password" id="password" autocomplete="current-password" required />
+        </div>
+        <input type="submit" value="Sign in" id="submit_button" />
+      </form>
+    </div>
+    <script>
+      document.getElementById("login_error").hidden = !new URLSearchParams(location.search).has("failed");
+    </script>
+  </body>
+</html>
