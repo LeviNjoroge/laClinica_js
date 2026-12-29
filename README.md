@@ -1,16 +1,29 @@
-# laClinica: patient intake and assessment
+# laClinica: a patient management system in development
 
-A patient intake app built with plain HTML, CSS and JavaScript, Node.js, Express and MySQL.
+laClinica is a patient management system made to help hospitals become digital and work more efficiently. It is still in development, and this repository holds the parts built so far.
 
-Staff register a patient, record height and weight at a visit, and complete the assessment form that the patient's BMI calls for. The patient list shows everyone's latest visit and anything still to finish.
+**Do not put real patient records in it yet.** It isn't finished: everyone shares one staff account and nothing records who did what. Use invented patients only.
 
-## What it demonstrates
+It is built with plain HTML, CSS and JavaScript, Node.js, Express and MySQL.
 
-- Designing HTTP API endpoints and using them from plain JavaScript pages
-- A Node.js and Express backend with staff sign-in
-- Storing related records in MySQL, with keys that stop duplicates and orphans
-- Business rules kept in small pure functions with unit tests
-- A multi-step workflow that survives refreshes, mistakes and expired sessions
+## What works today
+
+- **Staff sign-in.** Patient pages and data open only to a signed-in member of staff.
+- **Registration.** Staff record a patient's name, gender, date of birth, patient number and registration date.
+- **Vitals.** Staff enter height and weight for a visit, and the server works out the BMI.
+- **Assessment.** The BMI decides whether the visit gets the general or the overweight assessment form.
+- **More visits.** A patient can come back any number of times, with one visit per day.
+- **Patient list.** It shows each patient's latest visit and links to any vitals or assessment still missing.
+- **Visits by date.** Staff can pick a date and see the visits made that day.
+
+## Not built yet
+
+- Separate staff accounts and roles
+- An audit log of who viewed or changed a record
+- Editing or deleting a saved record
+- Search by name or patient number
+- A page with one patient's full history, including the answers saved in past assessments
+- Billing
 
 ## Set up and run
 
@@ -138,10 +151,10 @@ TEST_MYSQL_DATABASE=laclinica_test npm test
 
 ## Public site
 
-`site/` is the only folder published at https://laclinica.lensor.tech (see `wrangler.jsonc`). It describes the project and collects no data. The forms and the backend are not deployed there.
+`site/` is the only folder published at https://laclinica.lensor.tech (see `wrangler.jsonc`). It describes the system and collects no patient details. The forms and the backend are not deployed there.
 
 ## Limits
 
-This is a learning project with a single staff account. It has no user roles or audit log, so it should not hold real patient records as it stands.
+laClinica is not finished, so it must not hold real patient records yet. The gaps are listed under "Not built yet".
 
-The BMI labels are the assignment's adult ranges. They are applied at every age, so they are not meaningful for children.
+The BMI labels are adult ranges. They are applied at every age, so they are not meaningful for children.
