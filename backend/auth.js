@@ -2,6 +2,7 @@
 // Configuration comes from backend/.env; there are no default credentials.
 
 const crypto = require('crypto');
+const { messagePage } = require('./message-page');
 
 const COOKIE = 'laclinica_session';
 const SESSION_HOURS = 8;
@@ -74,7 +75,7 @@ const attempts = new Map();
 function login(req, res) {
     const now = Date.now();
     const recent = (attempts.get(req.ip) ?? []).filter((t) => now - t < WINDOW_MS);
-    if (recent.length >= MAX_ATTEMPTS) return res.status(429).send('Too many attempts. Try again in 15 minutes.');
+    if (recent.length >= MAX_ATTEMPTS) return res.status(429).send(messagePage('Too many attempts', ['Wait 15 minutes, then try signing in again.']));
     if (!checkCredentials(req.body?.username, req.body?.password)) {
         attempts.set(req.ip, [...recent, now]);
         return res.redirect(303, '/login?failed=1');

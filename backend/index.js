@@ -1,12 +1,22 @@
-// this will be the backend server of the application laclinica
+// The laClinica server: the pages, the staff sign-in and the API.
 
-require('dotenv').config()
+require('./settings'); // loads .env before auth.js reads it
 
 const path = require('path');
 const express = require('express');
 const { assertConfigured, requireStaff, login, logout } = require('./auth');
+const database = require('./database');
+const { messagePage } = require('./message-page');
+const {
+    ASSESSMENTS, Problem, isDate, todayIn, ageOn, calculateBmi, assessmentFor, vitalsPage, assessmentPage,
+    parsePatientNumber, validatePatient, validateVitals, validateAssessment, fullName, buildListing,
+} = require('./rules');
 
 assertConfigured();
+
+// "Today" on the clinic's calendar, which may differ from the server's
+const today = () => todayIn(process.env.CLINIC_TIMEZONE || undefined);
+today(); // fails now, not on the first form, if CLINIC_TIMEZONE is misspelt
 
 const app = express();
 app.disable('x-powered-by');
@@ -24,16 +34,12 @@ app.use((req, res, next) => {
 });
 
 app.use(express.json());
-
-// to encode data from client
-app.use(express.urlencoded({ extended: true }));
-
-const { readPatientsListing, readPatientsListingForDate, createPatient, createVitalsRecord, createGenAssessentRecord, createOverweightAssessmentRecord } = require('./database');
+app.use(express.urlencoded({ extended: false }));
 
 // The pages are served from here, so they share the API's origin (no CORS needed).
 // Only the files listed can be requested; backend code and .env never can.
 const ROOT = path.join(__dirname, '..');
-const send = (file) => (req, res) => res.sendFile(path.join(ROOT, file));
+const send = (file) => (req, res) => res.sendFile(file, { root: ROOT });
 
 app.get('/login', send('login.html'));
 app.post('/login', login);
@@ -44,136 +50,107 @@ app.get('/style.css', send('style.css'));
 app.use(requireStaff);
 
 app.get('/', send('index.html'));
+app.get('/app.js', send('app.js'));
 for (const page of ['index', 'vitals_form', 'general_assessment_form', 'overweight_assessment_form', 'patients_listing']) {
     app.get(`/${page}.html`, send(`${page}.html`));
 }
 
-app.get('/api',(req,res)=>{
-    res.send("Welcome to laclinica");
-})
+// The pages send JSON and read `next`; an ordinary form post is redirected there instead.
+function saved(req, res, message, next) {
+    if (req.is('json')) return res.status(201).json({ message, next });
+    res.redirect(303, next);
+}
 
-app.get('/api/patient_listing', async (req, res)=>{
-    const date = req.query.date;
-    try {
-        const patients_listing = date ? await readPatientsListingForDate(date) : await readPatientsListing();
-        res.send(patients_listing);
-    } catch (error) {
-        console.error(error);
-        res.status(500).send({ message: "Failed to load records" });
+function accept({ values, errors }) {
+    if (Object.keys(errors).length) throw new Problem(400, 'Nothing was saved yet. Please correct the answers marked below.', errors);
+    return values;
+}
+
+app.get('/api', (req, res) => {
+    res.send('Welcome to laclinica');
+});
+
+app.get('/api/patient_listing', async (req, res) => {
+    const { date } = req.query;
+    if (date && !isDate(date)) throw new Problem(400, 'Choose a real date to filter by.');
+    const [patients, visits, assessed] = await Promise.all([database.readPatients(), database.readVisits(date), database.readAssessed()]);
+    res.json(buildListing(patients, visits, assessed, today(), date));
+});
+
+// Who a form is for and, with ?visit=YYYY-MM-DD, the visit it belongs to
+app.get('/api/patients/:number', async (req, res) => {
+    const { visit } = req.query;
+    if (visit && !isDate(visit)) throw new Problem(400, 'The visit date in the address is not a real date.');
+    // a number that cannot exist is an unknown patient too
+    const patient = await database.findPatient(parsePatientNumber(req.params.number) ?? 0);
+    const number = patient.PATIENT_NUMBER;
+    const body = { patient_number: number, name: fullName(patient), age: ageOn(patient.DATE_OF_BIRTH, today()) };
+    if (visit) {
+        body.visit = await database.findVisit(number, visit);
+        body.visit.page = assessmentPage(body.visit.assessment, number, visit);
     }
-})
+    res.json(body);
+});
 
 app.post('/api/patients_registration', async (req, res) => {
-    const patient = {
-        patient_number: req.body.patient_number,
-        first_name: req.body.first_name,
-        middle_name: req.body.middle_name,
-        last_name: req.body.last_name,
-        gender: req.body.gender,
-        date_of_birth: req.body.date_of_birth,
-        registration_date: req.body.registration_date
-    }
-    try {
-        await createPatient(patient.patient_number, patient.first_name, patient.middle_name, patient.last_name, patient.gender, patient.date_of_birth, patient.registration_date);
-
-        // send respose to client - for api testing
-        // res.send({ "message": "Record saved successfully!", "body": patient});
-
-        // redirect client - real app testing
-        res.redirect(303, '/vitals_form.html')
-    }
-    catch (error) {
-        console.error(error);
-        res.status(500).send("Failed to save record")
-    }
+    const patient = accept(validatePatient(req.body ?? {}, today()));
+    await database.createPatient(patient);
+    saved(req, res, 'Patient registered.', vitalsPage(patient.patient_number));
 });
 
-app.post('/api/vitals/', async (req, res) => {
-    // get data from backend
-    const vitals = {
-        patient_number: req.body.patient_number,
-        visit_date: req.body.visit_date,
-        height: req.body.height,
-        weight: req.body.weight
-    }
+app.post('/api/vitals', async (req, res) => {
+    const vitals = accept(validateVitals(req.body ?? {}, today()));
+    const bmi = calculateBmi(vitals.height, vitals.weight);
+    await database.createVisit(vitals, bmi);
+    saved(req, res, 'Vitals saved.', assessmentPage(assessmentFor(bmi), vitals.patient_number, vitals.visit_date));
+});
 
-    // calculate BMI
-    const heightM = vitals.height / 100;
-    const BMI = vitals.weight / (heightM * heightM)
+for (const kind of Object.keys(ASSESSMENTS)) {
+    app.post(`/api/${kind}_assessment`, async (req, res) => {
+        const assessment = accept(validateAssessment(kind, req.body ?? {}, today()));
+        await database.createAssessment(kind, assessment);
+        saved(req, res, 'Assessment saved.', `/patients_listing.html?saved=${assessment.patient_number}`);
+    });
+}
 
-    try {// send data to dtb
-        await createVitalsRecord(vitals.patient_number, vitals.visit_date, vitals.height, vitals.weight, BMI)
+app.use('/api', (req, res) => {
+    res.status(404).json({ message: 'There is nothing at this address.' });
+});
 
-        // choose redirect location based on BMI
-        let redirect_location;
-        if (BMI <= 25) {
-            redirect_location = "/general_assessment_form.html"
+// Express recognises error handlers by their four parameters
+app.use((error, req, res, next) => {
+    let problem = error;
+    if (!(error instanceof Problem)) {
+        if (error.status >= 400 && error.status < 500) {
+            problem = new Problem(error.status, 'The server could not read what was sent.');
         } else {
-            redirect_location = "/overweight_assessment_form.html"
+            // the code and message only: the full error would copy patient details into the log
+            console.error(`${req.method} ${req.path} failed:`, error.code ?? error.name, error.sqlMessage ? '' : error.message);
+            problem = new Problem(500, 'Something went wrong on the server and nothing was saved. Try again, and tell the administrator if it continues.');
         }
-
-        // completed, send message to api -- for API testing
-        // res.send({ "message": "Record saved successfully!", "body": { ...vitals, "BMI": BMI }, "redirect_location": redirect_location })
-
-        // redirect client, for custom application
-        res.redirect(303, redirect_location)
     }
-    catch (error) {
-        console.error(error);
-        res.status(500).send("Failed to save record")
+    res.status(problem.status);
+    if (req.method === 'POST' && !req.is('json')) {
+        const details = Object.values(problem.errors).filter((m) => m !== problem.message);
+        return res.send(messagePage('Not saved', [problem.message, ...details, 'Use your browser\'s Back button to return to the form.']));
     }
+    res.json({ message: problem.message, errors: problem.errors });
 });
 
-app.post('/api/general_assessment', async (req, res) => {
-    // get data from client
-    const records = {
-        patient_number: req.body.patient_number,
-        visit_date: req.body.visit_date,
-        gen_health: req.body.gen_health,
-        on_drugs: req.body.on_drugs,
-        comments: req.body.comments
-    }
-    try {
-        // store data in database
-        await createGenAssessentRecord(records.patient_number, records.visit_date, records.gen_health, records.on_drugs, records.comments)
-        // send respose to client - for api testing
-        // res.send({ "message": "Record successfully saved!", "body": records })
+const PORT = process.env.SERVER_PORT || 3000;
 
-        // redirect client - real app testing
-        res.redirect(303, '/patients_listing.html')
-    }
-    catch (error) {
-        console.error(error);
-        res.status(500).send("Failed to save record")
-    }
-})
-
-app.post('/api/overweight_assessment', async (req, res) => {
-    // get data from client
-    const records = {
-        patient_number: req.body.patient_number,
-        visit_date: req.body.visit_date,
-        gen_health: req.body.gen_health,
-        been_on_diet: req.body.been_on_diet,
-        comments: req.body.comments
-    }
-    try {
-        // store data in database
-        await createOverweightAssessmentRecord(records.patient_number, records.visit_date, records.gen_health, records.been_on_diet, records.comments)
-        // send respose to client - for api testing
-        // res.send({ "message": "Record successfully saved!", "body": records })
-
-        // redirect client - real app testing
-        res.redirect(303, '/patients_listing.html')
-    }
-    catch (error) {
-        console.error(error);
-        res.status(500).send("Failed to save record")
-    }
-})
-
-const PORT = process.env.SERVER_PORT || 3000
-
-app.listen(PORT, ()=>{
-    console.log(`Listening to port ${PORT}`)
-})
+database.checkReady().then(() => {
+    app.listen(PORT, (error) => {
+        if (error) {
+            console.error(error.code === 'EADDRINUSE'
+                ? `Could not start: port ${PORT} is already in use. Stop the other program or change SERVER_PORT in .env.`
+                : `Could not start: ${error.message}`);
+            process.exit(1);
+        }
+        console.log(`laClinica is running at http://localhost:${PORT}/`);
+    });
+}).catch((error) => {
+    const hint = error.code === 'ER_BAD_DB_ERROR' ? '. Run: npm run setup-db' : '';
+    console.error(`Could not start: ${error.message || error.code}${hint}`);
+    process.exit(1);
+});
