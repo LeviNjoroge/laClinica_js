@@ -3,28 +3,37 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Staff sign-in for the laClinica patient intake app." />
     <meta name="robots" content="noindex" />
-    <link rel="stylesheet" href="style.css" />
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="/style.css" />
     <title>Staff sign-in | laClinica</title>
   </head>
   <body>
-    <div class="container">
-      <h2>Staff sign-in</h2>
-      <p id="login_error" role="alert" hidden>Wrong username or password.</p>
+    <header>
+      <div class="bar"><span class="brand">laClinica</span></div>
+    </header>
+    <main class="narrow">
+      <h1>Staff sign-in</h1>
+      <div id="message" role="alert" hidden>
+        <p>That username or password is not right. Try again.</p>
+      </div>
       <form action="/login" method="POST">
-        <div>
-          <label for="username">Username:</label>
-          <input type="text" name="username" id="username" autocomplete="username" required />
+        <div class="field">
+          <label for="username">Username</label>
+          <input type="text" autocomplete="username" required name="username" id="username" />
         </div>
-        <div>
-          <label for="password">Password:</label>
-          <input type="password" name="password" id="password" autocomplete="current-password" required />
+        <div class="field">
+          <label for="password">Password</label>
+          <input type="password" autocomplete="current-password" required name="password" id="password" />
         </div>
-        <input type="submit" value="Sign in" id="submit_button" />
+        <div class="actions">
+          <button>Sign in</button>
+        </div>
       </form>
-    </div>
+    </main>
     <script>
-      document.getElementById("login_error").hidden = !new URLSearchParams(location.search).has("failed");
+      document.getElementById("message").hidden = !new URLSearchParams(location.search).has("failed");
     </script>
   </body>
 </html>

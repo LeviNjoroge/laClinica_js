@@ -3,98 +3,53 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <link rel="stylesheet" href="style.css" />
-    <title>Vitals form</title>
+    <meta name="description" content="Record the height and weight measured at a visit." />
+    <meta name="robots" content="noindex" />
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="/style.css" />
+    <title>Record vitals | laClinica</title>
   </head>
-
   <body>
-    <div class="container">
-      <h2>Vitals Form</h2>
-      <form action="/api/vitals" method="POST" id="vitals_form">
-
-        <input type="number" name="patient_number" id="patient_number" style="display: none" />
-
-        <div class="patient_name">
-            <label for="patient_name">Patient's Name:</label>
-            <input type="text" name="patient_name" id="patient_name" readonly />
+    <header>
+      <div class="bar">
+        <span class="brand">laClinica</span>
+        <nav aria-label="Main">
+          <a href="/patients_listing.html">Patients</a>
+          <a href="/">Register a patient</a>
+        </nav>
+        <form action="/logout" method="POST">
+          <button class="plain">Sign out</button>
+        </form>
+      </div>
+    </header>
+    <main class="narrow">
+      <h1>Record vitals</h1>
+      <p id="patient" class="patient"></p>
+      <div id="message" role="alert" tabindex="-1"></div>
+      <form class="entry" action="/api/vitals" method="POST" novalidate hidden>
+        <input type="hidden" name="patient_number" />
+        <div class="field">
+          <label for="visit_date">Visit date</label>
+          <input type="date" required name="visit_date" id="visit_date" />
         </div>
-
-        <div class="visit_date">
-          <label for="visit_date">Visit Date:</label>
-          <input type="date" name="visit_date" id="visit_date" required />
+        <div class="field">
+          <label for="height">Height in cm</label>
+          <input type="text" inputmode="decimal" autocomplete="off" required name="height" id="height" />
         </div>
-
-        <div class="height">
-          <label for="height">Height (cm):</label>
-          <input type="number" name="height" id="height" required />
+        <div class="field">
+          <label for="weight">Weight in kg</label>
+          <input type="text" inputmode="decimal" autocomplete="off" required name="weight" id="weight" />
         </div>
-
-        <div class="weight">
-          <label for="weight">Weight (KG):</label>
-          <input type="number" name="weight" id="weight" required />
+        <div class="actions">
+          <button>Save vitals</button>
+          <a href="/patients_listing.html">Cancel</a>
         </div>
-
-        <div class="bmi" style="display: none">
-          <label for="bmi">BMI: </label>
-          <input type="number" name="bmi" id="bmi" readonly />
-        </div>
-
-        <input type="button" value="Cancel" id="cancel_button" onclick="clearForm()"/>
-
-        <input type="submit" value="Submit" id="submit_button" name="submit"/>
       </form>
-    </div>
+    </main>
+    <script src="/app.js"></script>
     <script>
-      
-      // get values from session storage and assign the elements with them
-      document.getElementById("patient_number").value = sessionStorage.getItem("patient_number")
-      document.getElementById("patient_name").value = sessionStorage.getItem("patient_name")
-
-      console.log("Testing...")
-        // clears form on submit
-      function clearForm() {
-        document.querySelector("form").reset();
-      }
-
-      // handle form submit
-
-      async function handleSubmit(e) {
-        // prevent form from reloading on submit
-        e.preventDefault()
-        console.log("Jus got into the submission part")
-
-        // assign values readying for export to server
-        const patient_number = parseInt(document.getElementById("patient_number").value);
-        const visit_date = document.getElementById("visit_date").value;
-        const height = parseFloat(document.getElementById("height").value);
-        const weight = parseFloat(document.getElementById("weight").value);
-
-        // send values to server and perform a redirect
-        try {
-          const response = await fetch("/api/vitals", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              patient_number,
-              visit_date,
-              height,
-              weight
-            })
-          });
-
-          const result = await response.json();
-
-          // handle redirect based on location from 
-          window.location.href = result.redirect_location;
-
-        } catch (error) {
-            // incase of a failure log it
-          console.log("Error submitting vitals:", error);
-          alert("Failed to submit vitals");
-        }
-      }
-
-      // document.getElementById("vitals_form").addEventListener("submit",handleSubmit(event))
+      document.getElementById("visit_date").value = today();
+      loadPatient();
     </script>
   </body>
 </html>
