@@ -3,33 +3,104 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>laClinica, a patient intake system by Levi Njoroge Jr.</title>
-    <meta name="description" content="laClinica is a patient intake and assessment project built with JavaScript, Node.js, Express and MySQL. The app is not open to the public." />
+    <title>laClinica, a patient management system in development</title>
+    <meta name="description" content="laClinica is a patient management system by Levi Njoroge Jr., made to help hospitals become digital and work more efficiently. It is still in development." />
     <meta name="robots" content="noindex" />
+    <link rel="canonical" href="https://laclinica.lensor.tech/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="laClinica" />
+    <meta property="og:url" content="https://laclinica.lensor.tech/" />
+    <meta property="og:title" content="laClinica, a patient management system in development" />
+    <meta property="og:description" content="Made to help hospitals become digital and work more efficiently. Still in development." />
+    <meta property="og:image" content="https://laclinica.lensor.tech/img/share.png" />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="laClinica, a patient management system in development, beside its patient list showing invented patients." />
+    <meta name="twitter:card" content="summary_large_image" />
     <style>
-      :root { color-scheme: light dark; --bg: #f4f7f8; --fg: #14252b; --muted: #48606a; --line: #cfdadf; --accent: #0f5f73; }
-      @media (prefers-color-scheme: dark) { :root { --bg: #0f191d; --fg: #e6eff2; --muted: #a3b8c0; --line: #2b3d44; --accent: #7cc6d8; } }
+      :root { color-scheme: light dark; --bg: hsl(218 60% 97%); --fg: hsl(218 70% 19%); --muted: hsl(218 25% 36%); --line: hsl(218 35% 84%); --accent: hsl(218 65% 38%); }
+      @media (prefers-color-scheme: dark) { :root { --bg: hsl(218 45% 10%); --fg: hsl(218 40% 93%); --muted: hsl(218 22% 74%); --line: hsl(218 28% 26%); --accent: hsl(218 80% 78%); } }
       * { box-sizing: border-box; }
-      body { margin: 0; min-height: 100svh; display: grid; align-items: center; background: var(--bg); color: var(--fg); font: 400 1.0625rem/1.65 system-ui, sans-serif; }
-      main { width: min(100% - 2.5rem, 40rem); margin-inline: auto; padding-block: 4rem; }
-      h1 { font-size: clamp(2rem, 6vw, 2.75rem); line-height: 1.1; letter-spacing: -0.02em; margin: 0 0 1rem; text-wrap: balance; }
-      p { margin: 0 0 1.25rem; color: var(--muted); }
-      ul { margin: 0 0 2rem; padding-left: 1.1rem; color: var(--muted); }
+      body { margin: 0; min-height: 100svh; background: var(--bg); color: var(--fg); font: 400 1.0625rem/1.65 system-ui, sans-serif; }
+      main { width: min(100% - 2.5rem, 60rem); margin-inline: auto; padding-block: clamp(2.5rem, 8vw, 5rem); }
+      h1 { font-size: clamp(2rem, 6vw, 2.75rem); line-height: 1.1; letter-spacing: -0.02em; margin: 0 0 1rem; }
+      h2 { font-size: 1.375rem; line-height: 1.3; margin: 0 0 0.75rem; }
+      p { max-width: 40rem; margin: 0 0 1.25rem; color: var(--muted); }
+      .lead { font-size: 1.25rem; line-height: 1.5; color: var(--fg); text-wrap: pretty; }
+      ul { max-width: 40rem; margin: 0 0 2.5rem; padding-left: 1.1rem; color: var(--muted); }
       li + li { margin-top: 0.4rem; }
       nav { display: flex; flex-wrap: wrap; gap: 0.5rem 1.75rem; }
-      a { color: var(--accent); font-weight: 600; text-underline-offset: 0.2em; white-space: nowrap; padding-block: 0.4rem; }
+      a { color: var(--accent); font-weight: 600; text-underline-offset: 0.2em; }
+      nav a { white-space: nowrap; padding-block: 0.4rem; }
       :focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 2px; }
+      figure { margin: 0; }
+      img { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: 0.5rem; }
+      figcaption { margin-top: 0.75rem; font-size: 0.9375rem; color: var(--muted); }
+      .wide { margin-block: 2.5rem 3.5rem; }
+      .phone { max-width: 20rem; }
+      .detail { display: grid; gap: 1rem 4rem; }
+      @media (min-width: 52rem) { .detail { grid-template-columns: 1fr 20rem; } }
+      /* The wide screenshot is unreadable on a phone, where the phone one shows the same list. */
+      @media (max-width: 40rem) { .wide { display: none; } .detail { margin-top: 2.5rem; } }
     </style>
   </head>
   <body>
     <main>
       <h1>laClinica</h1>
-      <p>A patient intake system built with JavaScript, Node.js, Express and MySQL. It takes a patient from registration through vitals to a health assessment, and picks the right assessment form from the calculated BMI.</p>
-      <p>The app handles health records, so it isn't open to the public. No patient details are collected or stored on this site.</p>
+      <p class="lead">A patient management system made to help hospitals become digital and work more efficiently. It is still in development.</p>
+      <p><a href="https://www.washinhcf.org/wp-content/uploads/2025/04/Kenya-Health-Facility-Census-Report-September-2023.pdf">Kenya Health Facility Census 2023</a>: 69% of Kenyan health facilities had no electronic health system in 2023.</p>
+      <p>The app isn't finished, so it isn't open to the public and must not hold real patient records yet. No patient details are collected on this page.</p>
       <nav aria-label="Project links">
-        <a href="https://levinjr.lensor.tech/projects/laclinica">Read the case study</a>
         <a href="https://github.com/LeviNjoroge/laClinica_js">View the source code</a>
+        <a href="https://levinjr.lensor.tech/">About Levi Njoroge Jr.</a>
       </nav>
+
+      <!--
+        Pitch video goes here. Put the files in site/video/, then uncomment the figure below.
+        The page's security header already allows video from this site. A YouTube embed would need frame-src added in _headers.
+      -->
+      <!--
+        <figure class="pitch">
+          <video controls preload="none" width="1920" height="1080" poster="/video/pitch-poster.webp" style="width: 100%; height: auto">
+            <source src="/video/pitch.mp4" type="video/mp4" />
+            <track kind="captions" src="/video/pitch.vtt" srclang="en" label="English" default />
+          </video>
+          <figcaption>What laClinica is for.</figcaption>
+        </figure>
+      -->
+
+      <figure class="wide">
+        <img src="/img/patients-desktop.webp" width="1920" height="1095" loading="lazy" alt="The laClinica patient list on a computer. Each row has a patient's name, number, age, BMI, last visit and next step, such as New visit or Finish assessment." />
+        <figcaption>The patient list on a computer. These patients are invented.</figcaption>
+      </figure>
+
+      <div class="detail">
+        <div>
+          <h2>What works today</h2>
+          <ul>
+            <li>Staff sign in before they can see any patient.</li>
+            <li>They register a patient, then record height and weight at a visit. laClinica works out the BMI.</li>
+            <li>The BMI decides which of two assessment forms the visit needs.</li>
+            <li>Patients can come back for more visits, one per day.</li>
+            <li>The patient list shows the latest visit and anything left to finish.</li>
+            <li>Staff can pick a date and see the visits made that day.</li>
+          </ul>
+          <h2>Not built yet</h2>
+          <ul>
+            <li>Separate staff accounts and roles</li>
+            <li>A log of who viewed or changed a record</li>
+            <li>Editing or deleting a saved record</li>
+            <li>Search by name or patient number</li>
+            <li>A page with one patient's full history</li>
+            <li>Billing</li>
+          </ul>
+        </div>
+        <figure class="phone">
+          <img src="/img/patients-phone.webp" width="720" height="1822" loading="lazy" alt="The same patient list on a phone, with each patient's details stacked above a New visit button." />
+          <figcaption>The same list on a phone, with invented patients.</figcaption>
+        </figure>
+      </div>
     </main>
   </body>
 </html>
